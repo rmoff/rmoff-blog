@@ -157,6 +157,50 @@ test.describe('IL Filter', () => {
     expect(restored.filter((s) => !s.headingShown)).toEqual([]);
   });
 
+  test('sub-bullets of a 🔥 item stay visible with the fire filter on', async ({ page }) => {
+    // October 2026 has a 🔥 item ("Republished: 15 Kafka Streams deep dives") whose content is
+    // a nested list of plain links with no 🔥 of their own. Look the post up from the category page.
+    await page.goto(BASE_URL + '/categories/interesting-links/');
+    const octoberUrl = await page.locator('a[href*="interesting-links-october-2026"]').first().getAttribute('href');
+    await page.goto(BASE_URL + octoberUrl);
+    await page.waitForSelector('.il-toolbar');
+    await toggleFireFilter(page);
+
+    const parent = page.locator('[data-il-section="true"] li', { hasText: 'Republished: 15 Kafka Streams deep dives' }).first();
+    await expect(parent).not.toHaveClass(/il-hidden/);
+    expect(await parent.locator('li').count()).toBeGreaterThan(1);
+    await expect(parent.locator('li.il-hidden')).toHaveCount(0);
+
+    // Generally: a visible item never has a nested list that is entirely hidden
+    const emptied = await page.$$eval('[data-il-section="true"] li', (lis) =>
+      lis
+        .filter((li) => !li.classList.contains('il-hidden'))
+        .filter((li) => {
+          const kids = [...li.querySelectorAll('li')].filter((k) => k.parentElement!.closest('li') === li);
+          return kids.length > 0 && kids.every((k) => k.classList.contains('il-hidden'));
+        })
+        .map((li) => li.textContent!.trim().slice(0, 60)),
+    );
+    expect(emptied).toEqual([]);
+  });
+
+  test('sub-bullets of a plain item are still filtered individually', async ({ page }) => {
+    // September 2026: a plain (no 🔥) item with one 🔥 sub-bullet and six plain ones.
+    // The parent stays as context, the 🔥 sub-bullet is kept, the plain ones are hidden.
+    await page.goto(BASE_URL + '/categories/interesting-links/');
+    const septemberUrl = await page.locator('a[href*="interesting-links-september-2026"]').first().getAttribute('href');
+    await page.goto(BASE_URL + septemberUrl);
+    await page.waitForSelector('.il-toolbar');
+    await toggleFireFilter(page);
+
+    const parent = page.locator('[data-il-section="true"] li', { hasText: 'Some interesting articles this month looking at how companies can build' }).first();
+    await expect(parent).not.toHaveClass(/il-hidden/);
+    const kids = parent.locator('li');
+    expect(await kids.count()).toBe(7);
+    await expect(parent.locator('li:not(.il-hidden)')).toHaveCount(1);
+    await expect(parent.locator('li:not(.il-hidden)')).toContainText('🔥');
+  });
+
   test('toolbar is NOT rendered on non-IL pages', async ({ page }) => {
     await page.goto(BASE_URL + '/');
     const toolbar = page.locator('.il-toolbar');
