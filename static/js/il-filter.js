@@ -3,7 +3,8 @@
  *
  * Features:
  *   1. "Show top picks only" toggle hides non-🔥 list items
- *      (links to rmoff.net are always kept visible)
+ *      (links to rmoff.net are always kept visible, as are the
+ *      sub-bullets of a 🔥 / rmoff.net item)
  */
 (function () {
   'use strict';
@@ -66,6 +67,34 @@
   var fireCheckbox = document.getElementById('il-fire-cb');
   var countEl = document.getElementById('il-count');
 
+  // A pick is anything containing a 🔥 or a link to rmoff.net.
+  function isPick(el) {
+    if ((el.textContent || '').indexOf('\uD83D\uDD25') !== -1) return true; // 🔥
+    var links = el.querySelectorAll('a');
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].href && links[i].href.indexOf('rmoff.net') !== -1) return true;
+    }
+    return false;
+  }
+
+  // Is the <li> itself a pick, ignoring anything in its nested lists?
+  function isOwnPick(li) {
+    var copy = li.cloneNode(true);
+    var nested = copy.querySelectorAll('ul, ol');
+    for (var i = 0; i < nested.length; i++) nested[i].remove();
+    return isPick(copy);
+  }
+
+  // Does an ancestor <li> (within this section) pick this item up as a sub-bullet?
+  function hasPickedAncestor(li, sectionBody) {
+    var ancestor = li.parentElement && li.parentElement.closest('li');
+    while (ancestor && sectionBody.contains(ancestor)) {
+      if (isOwnPick(ancestor)) return true;
+      ancestor = ancestor.parentElement && ancestor.parentElement.closest('li');
+    }
+    return false;
+  }
+
   function applyFilter() {
     var fireOnly = fireCheckbox.checked;
     var totalVisible = 0;
@@ -95,18 +124,7 @@
           return;
         }
 
-        var text = li.textContent || '';
-        var links = li.querySelectorAll('a');
-        var isRmoff = false;
-        for (var i = 0; i < links.length; i++) {
-          if (links[i].href && links[i].href.indexOf('rmoff.net') !== -1) {
-            isRmoff = true;
-            break;
-          }
-        }
-        var isFire = text.indexOf('\uD83D\uDD25') !== -1; // 🔥
-
-        if (isFire || isRmoff) {
+        if (isPick(li) || hasPickedAncestor(li, sectionBody)) {
           li.classList.remove('il-hidden');
           sectionVisible++;
           totalVisible++;
