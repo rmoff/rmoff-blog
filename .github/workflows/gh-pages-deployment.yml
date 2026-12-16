@@ -44,6 +44,21 @@ jobs:
     - name: Build Pagefind search index
       run: npx --yes pagefind@1.5.2 --site public  # pinned; bump deliberately (search.html + search-palette.js use its JS API)
 
+    - name: Measure site size
+      id: size
+      # GitHub Pages refuses sites over 1 GB; past that, deploys time out (Nov 2026). Measured before the deploy so
+      # the number is in the summary even if the deploy fails. Checked against the limit in the last step.
+      shell: bash  # -eo pipefail, so a du error fails the step instead of passing on a partial number
+      run: |
+        mb=$(du -s --apparent-size --block-size=1M public | cut -f1)
+        [[ "$mb" =~ ^[0-9]+$ ]] || { echo "::error::could not measure the site size ($mb)"; exit 1; }
+        echo "mb=$mb" >> "$GITHUB_OUTPUT"
+        echo "Built site: **${mb} MiB** (GitHub Pages limit 1024 MiB; this job fails above ${SIZE_FAIL_MB} MiB)" >> "$GITHUB_STEP_SUMMARY"
+        echo "Largest folders:" >> "$GITHUB_STEP_SUMMARY"
+        du -s --apparent-size --block-size=1M public/* | sort -rn | head -5 | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+      env:
+        SIZE_FAIL_MB: 950
+
     - name: Deploy
       uses: peaceiris/actions-gh-pages@v3
       with:
@@ -54,3 +69,31 @@ jobs:
         # site past GitHub Pages' 1 GB limit and its deploys timed out). `cname` writes the CNAME file that
         # keep_files used to preserve; posts whose address changed carry `aliases:` for their old URLs.
         cname: rmoff.net
+
+    # The push above only hands the site to GitHub Pages, which builds and publishes it in rmoff.github.io. If that
+    # build fails, the live site stays on the old version while this job is green (two failures on 9 Nov 2026).
+    # Waiting for it here makes a failed Pages build fail this job, so GitHub's failed-workflow email covers it.
+    - name: Wait for GitHub Pages to publish
+      timeout-minutes: 35  # the script gives up at 30; this bounds everything, so a stall can't hold the deploy slot
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        sha=$(git ls-remote https://github.com/rmoff/rmoff.github.io refs/heads/master | cut -f1)
+        ./scripts/wait-for-pages-build.sh rmoff/rmoff.github.io "$sha"
+
+    - name: Check site size against the GitHub Pages limit
+      # Runs after the deploy, so a big site still publishes while it is under 1 GB; the failure is the warning.
+      if: ${{ !cancelled() && steps.size.outputs.mb != '' }}
+      env:
+        MB: ${{ steps.size.outputs.mb }}
+        SIZE_WARN_MB: 900
+        SIZE_FAIL_MB: 950
+      run: |
+        if (( MB > SIZE_FAIL_MB )); then
+          echo "::error title=Site nearly at the GitHub Pages limit::The built site is ${MB} MiB. GitHub Pages refuses sites over 1 GB (1024 MiB), and deploys start timing out before that. Shrink or move the biggest files under static/images (see this run's summary)."
+          exit 1
+        elif (( MB > SIZE_WARN_MB )); then
+          echo "::warning title=Site getting close to the GitHub Pages limit::The built site is ${MB} MiB (limit 1024 MiB; this job fails above ${SIZE_FAIL_MB} MiB)."
+        else
+          echo "Site is ${MB} MiB, under the ${SIZE_WARN_MB} MiB warning level."
+        fi
