@@ -9,7 +9,8 @@
 # Usage: wait-for-pages-build.sh <owner/repo> <commit-sha>
 # Env:   GH_TOKEN (optional) for the API. The repo is public, so if the token is refused it retries without one.
 #        WAIT_START_S (default 600): how long to wait for the Pages run to appear.
-#        WAIT_TOTAL_S (default 1800): how long to wait in all.  POLL_S (default 20): pause between API calls.
+#        WAIT_TOTAL_S (default 1800): how long to wait in all.  POLL_S (default 30): pause between API calls
+#        (30 s keeps a full wait inside GitHub's 60-an-hour limit for calls without a token).
 # Exit:  0 Pages build succeeded; 1 it failed, was cancelled, never started or didn't finish in time; 2 usage.
 set -euo pipefail
 
@@ -17,7 +18,7 @@ repo="${1:-}"; sha="${2:-}"
 if [[ -z "$repo" || ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
   echo "usage: $0 <owner/repo> <40-char commit sha>" >&2; exit 2
 fi
-start_s="${WAIT_START_S:-600}"; total_s="${WAIT_TOTAL_S:-1800}"; poll_s="${POLL_S:-20}"
+start_s="${WAIT_START_S:-600}"; total_s="${WAIT_TOTAL_S:-1800}"; poll_s="${POLL_S:-30}"
 api="https://api.github.com/repos/${repo}/actions/runs?head_sha=${sha}&per_page=20"
 use_token="${GH_TOKEN:+yes}"
 
@@ -29,7 +30,7 @@ fetch_runs() {
   local code
   local -a auth=()
   [[ "$use_token" == yes ]] && auth=(-H "Authorization: Bearer ${GH_TOKEN}")
-  code="$(curl -sS -o "$out" -w '%{http_code}' "${auth[@]}" \
+  code="$(curl -sS --connect-timeout 10 --max-time 30 -o "$out" -w '%{http_code}' "${auth[@]}" \
           -H 'Accept: application/vnd.github+json' -A 'rmoff-blog-deploy-check' "$api")" || return 1
   if [[ "$use_token" == yes && "$code" =~ ^(401|403|404)$ ]]; then
     echo "API refused the token (HTTP $code); continuing without it (public repo)." >&2
