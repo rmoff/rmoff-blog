@@ -352,7 +352,8 @@ def main():
         c["title"] = args.title or c["title"]
     else:
         c["title"], whole = title_for(c["body"])
-        if whole:
+        # The title is plain text, so a post with a link in it keeps its body: that is what shows the link
+        if whole and not re.search(r"\]\(|https?://", c["body"]):
             c["body"] = ""
 
     day = c["date"][:10].replace("-", "/")
