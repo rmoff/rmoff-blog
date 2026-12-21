@@ -14,4 +14,4 @@ docker run --rm -it \
   -v "$(pwd)":/src \
   -p "${1:-1313}":1313 \
   rmoff-blog:local \
-  server --bind 0.0.0.0 --liveReloadPort "${1:-1313}"
+  server --bind 0.0.0.0 --liveReloadPort "${1:-1313}" --poll 1s
