@@ -12,4 +12,4 @@ quote: |
 
   The most important thing about this interregnum may be that it’s forcing us to distinguish the work that matters from the technologies we’ve used to perform it.
 ---
-This has to be one of my favourite Joe Reis posts: The Great Data Interregnum - Morbid Symptoms of an Industry Between Eras
+This has to be one of my favourite Joe Reis posts:
