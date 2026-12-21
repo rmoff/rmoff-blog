@@ -374,7 +374,6 @@ docker run -v /tmp:/tmp/ \
 Hive metastore uses the link:https://thrift.apache.org/docs/concepts#protocol[Thrift protocol]  to communicate with clients, and by loading the resulting `pcap` file into Wireshark we can inspect this traffic in more detail.
 Here we see the creation of a table called `foo_new2` in the `new_db` database:
 
-+
 Of course, none of this is actually _necessary_ for simply using a catalog with Flink—but I found it useful for mapping out in my mind what's actually happening.
 
 
@@ -539,7 +538,7 @@ Here's the table that we created:
 
 
 image::/images/2024/02/6717dc0082a396e17c578a18_6702c5d80cdc849848eddc47_65cee65da12d5e9cd28aef4d_lHPeDozFWKGDyO5j0goqw0SewjzNIC9efBPO7bXE0pRIABJ0e-CHbVqPeh0Mklq-rP78QBLbGaTE2nesA3B6_0q52oSvZKLvTWmtXuddmTbeC8Vt9aX-wYRB1Z9WeDAOewo_U_qiwc7fz5EVH2WOmMw.webp[A row from the database showing metadata for the table created in Flink]
-+
+
 I wonder where things like the warehouse path are stored?
 Based on the above diagram we can see `TABLE_PARAMS` so let's check that out:
 
@@ -757,40 +756,40 @@ Therefore you need to add the S3 endpoint and authentication details to link:htt
 
 [source,xml]
 ----
+<property>
+   <name>fs.s3a.access.key</name>
+   <value>admin</value>
+</property>
 
-   fs.s3a.access.key
-   admin
+<property>
+   <name>fs.s3a.secret.key</name>
+   <value>password</value>
+</property>
 
+<property>
+   <name>fs.s3a.endpoint</name>
+   <value>http://minio:9000</value>
+</property>
 
-
-   fs.s3a.secret.key
-   password
-
-
-
-   fs.s3a.endpoint
-   http://minio:9000
-
-
-
-   fs.s3a.path.style.access
-   true
-
+<property>
+   <name>fs.s3a.path.style.access</name>
+   <value>true</value>
+</property>
 ----
 The link:https://github.com/decodableco/examples/blob/main/catalogs/flink-iceberg-hive/flink/conf/hive-site.xml[Flink hive-site.xml]  needs this too, along with the details of where the Hive Metastore can be found:
 
 
 [source,xml]
 ----
+<property>
+  <name>hive.metastore.local</name>
+  <value>false</value>
+</property>
 
-  hive.metastore.local
-  false
-
-
-
-  hive.metastore.uris
-  thrift://hms:9083
-
+<property>
+  <name>hive.metastore.uris</name>
+  <value>thrift://hms:9083</value>
+</property>
 ----
 With the Hive configuration done, add link:https://github.com/decodableco/examples/blob/main/catalogs/flink-iceberg-hive/flink/Dockerfile#L21-L44[the necessary JAR files]  to your Flink `./lib` folder.
 You can use subfolders if you want to make it easier to track these; the classpath will recurse through them.
