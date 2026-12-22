@@ -107,6 +107,24 @@ test.describe('Pagefind Search', () => {
     await expect(page.locator('.cr-message')).toContainText('results for');
   });
 
+  test('search finds what was typed the moment the box appeared', async ({ page }) => {
+    // Runs as soon as PagefindUI adds the box, before any timer can fire
+    await page.addInitScript(() => {
+      new MutationObserver((_, observer) => {
+        const input = document.querySelector<HTMLInputElement>('.pagefind-ui__search-input');
+        if (!input) return;
+        observer.disconnect();
+        input.value = 'kafka';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto('/search/');
+
+    await expect(page.locator('.cr-result').first()).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('.pagefind-ui__search-input')).toHaveValue('kafka');
+    await expect(page).toHaveURL(/[?&]q=kafka/);
+  });
+
   test('search results have excerpts with highlights', async ({ page }) => {
     await page.goto('/search/');
 

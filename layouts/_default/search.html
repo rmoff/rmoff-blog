@@ -277,37 +277,34 @@
         if (initialSort !== 'relevance') currentSort = initialSort;
         currentShow = getShow();
 
-        const checkForInput = setInterval(() => {
-            const searchInput = document.querySelector('.pagefind-ui__search-input');
-            if (!searchInput) return;
-            clearInterval(checkForInput);
+        // PagefindUI has drawn the box by the time its constructor returns. Listen now,
+        // not from a timer: anything typed before the listener is attached is lost.
+        const searchInput = document.querySelector('.pagefind-ui__search-input');
+        searchInput.focus();
 
+        function onQueryChange(value) {
+            currentQuery = value.trim();
+            updateURL(currentQuery, currentSort);
+            updateCategoryResults(currentQuery.toLowerCase());
+            suggestions.classList.toggle('hidden', currentQuery.length > 0);
+            doSearch(currentQuery, currentSort);
+        }
+
+        searchInput.addEventListener('input', (e) => onQueryChange(e.target.value));
+
+        // PagefindUI's Clear empties the box and blurs it without firing an
+        // input event, so take the same path as deleting the text by hand.
+        document.querySelector('.pagefind-ui__search-clear').addEventListener('click', () => {
+            onQueryChange('');
             searchInput.focus();
+        });
 
-            function onQueryChange(value) {
-                currentQuery = value.trim();
-                updateURL(currentQuery, currentSort);
-                updateCategoryResults(currentQuery.toLowerCase());
-                suggestions.classList.toggle('hidden', currentQuery.length > 0);
-                doSearch(currentQuery, currentSort);
-            }
-
-            searchInput.addEventListener('input', (e) => onQueryChange(e.target.value));
-
-            // PagefindUI's Clear empties the box and blurs it without firing an
-            // input event, so take the same path as deleting the text by hand.
-            document.querySelector('.pagefind-ui__search-clear').addEventListener('click', () => {
-                onQueryChange('');
-                searchInput.focus();
-            });
-
-            // Restore from URL
-            if (currentQuery) {
-                searchInput.value = currentQuery;
-                searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-                suggestions.classList.add('hidden');
-            }
-        }, 100);
+        // Restore from URL
+        if (currentQuery) {
+            searchInput.value = currentQuery;
+            searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+            suggestions.classList.add('hidden');
+        }
     });
 </script>
 
