@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { needsPagefind } from './needs';
 
 // A post's thumbnail and title both link to the post. The thumbnail is hidden
 // from screen readers and the Tab key, so each post is one named link and one
@@ -15,6 +16,7 @@ const CATEGORY_SEARCH_LINKS = '#category-search-results .post-title-link';
 const SEARCH_LINKS = '.cr-result-title';
 
 async function searchCategory(page: Page) {
+  await needsPagefind();
   await page.goto(CATEGORY);
   // Typing before the page's search script has loaded is lost, so try again
   await expect(async () => {
@@ -25,6 +27,7 @@ async function searchCategory(page: Page) {
 }
 
 async function searchSite(page: Page) {
+  await needsPagefind();
   await page.goto('/search/?q=flink');
   await expect(page.locator(SEARCH_LINKS).first()).toBeVisible({ timeout: 10000 });
 }

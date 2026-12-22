@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { needsPagefind } from './needs';
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:1313';
 
@@ -126,6 +127,7 @@ test.describe('Page Load - Category Page', () => {
 
 test.describe('Page Load - Search Page', () => {
   test('search page loads and is functional', async ({ page }) => {
+    await needsPagefind();
     await page.goto(BASE_URL + '/search/');
 
     // Search input should be visible

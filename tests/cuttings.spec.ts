@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { needsPagefind, skipUnlessFound } from './needs';
 
 // Needs a full build that includes the fixture cuttings, plus a Pagefind index:
 //   hugo --config config.yaml,tests/fixtures/cuttings/config.yaml --destination <dir>
@@ -7,6 +8,8 @@ import { test, expect } from '@playwright/test';
 //   BASE_URL=http://localhost:1331 npx playwright test tests/cuttings.spec.ts
 
 const FIXTURE = '/cuttings/2026/10/16/fixture-comment-and-attributed-quote/';
+
+test.beforeEach(() => skipUnlessFound(FIXTURE, 'a build with the fixture cuttings: see the top of tests/cuttings.spec.ts'));
 
 test.describe('Cuttings section', () => {
   test('lists cuttings newest first, with the quote and its author', async ({ page }) => {
@@ -159,19 +162,30 @@ test.describe('Cuttings section', () => {
 
 test.describe('Searching with and without cuttings', () => {
   const titles = (page) => page.locator('.cr-result-title');
+  // Real posts mention the fixture cuttings too (writing-with-ai links to "Slop Snob"), so the
+  // number of posts a search finds is counted from the page rather than written into the test.
+  // The page renders all its results at once, so they are complete once any of them shows.
+  const postCount = async (page) => {
+    await expect(page.locator('.cr-result-cutting')).toHaveCount(1);
+    const posts = await page.locator('.cr-result:not(.cr-result-cutting)').count();
+    expect(posts).toBeGreaterThan(0);
+    return posts;
+  };
 
   test.beforeEach(async ({ page }) => {
+    await needsPagefind();
     await page.goto('/search/');
     await page.evaluate(() => localStorage.removeItem('searchShow'));
   });
 
   test('All, Posts and Cuttings filter the results', async ({ page }) => {
     await page.goto('/search/?q=snob');
-    await expect(titles(page)).toHaveCount(2);
+    const posts = await postCount(page);
+    await expect(titles(page)).toHaveCount(posts + 1);
     await expect(page.locator('.cr-result-cutting .cr-result-type')).toHaveText('Cutting · charity.wtf');
 
     await page.locator('.search-show [data-show="posts"]').click();
-    await expect(titles(page)).toHaveCount(1);
+    await expect(titles(page)).toHaveCount(posts);
     await expect(page.locator('.cr-result-cutting')).toHaveCount(0);
     await expect(page).toHaveURL(/show=posts/);
 
@@ -181,12 +195,13 @@ test.describe('Searching with and without cuttings', () => {
 
   test('the choice is remembered, and the ⌘K palette follows it', async ({ page }) => {
     await page.goto('/search/?q=snob');
+    const posts = await postCount(page);
     await page.locator('.search-show [data-show="posts"]').click();
-    await expect(titles(page)).toHaveCount(1);
+    await expect(titles(page)).toHaveCount(posts);
 
     await page.goto('/search/?q=snob');
     await expect(page.locator('.search-show [data-show="posts"]')).toHaveClass(/active/);
-    await expect(titles(page)).toHaveCount(1);
+    await expect(titles(page)).toHaveCount(posts);
 
     await page.goto('/about-me/');
     await page.keyboard.press('ControlOrMeta+k');

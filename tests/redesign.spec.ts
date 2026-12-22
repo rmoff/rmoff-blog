@@ -42,11 +42,8 @@ for (const page of pages) {
 
       // Allow some console errors from third-party scripts (giscus, posthog)
       // but flag actual page errors
-      const criticalErrors = errors.filter(e =>
-        !e.includes('posthog') &&
-        !e.includes('giscus') &&
-        !e.includes('pagefind')
-      );
+      // Case-insensitive: the dev server has no Pagefind index, so the search page throws "PagefindUI is not defined"
+      const criticalErrors = errors.filter(e => !/posthog|giscus|pagefind/i.test(e));
       expect(criticalErrors).toEqual([]);
 
       await context.close();

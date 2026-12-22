@@ -1,6 +1,31 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:1313';
+
+// The popular-links Worker only answers rmoff.net and localhost:1313-1314, so on any other port the
+// Popular posts widget never fills. Stub it, with real post titles: the widget's list in December 2026,
+// with the longest title on the site in first place, since long titles are what can push the page
+// wider (see waitForPopularPosts).
+const POPULAR_TITLES = [
+  'kafka-avro-console-producer - Error registering Avro schema / io.confluent.kafka.schemaregistry.client.rest.exceptions.RestClientException',
+  'Stumbling into AI: Part 6—I’ve been thinking about Agents and MCP all wrong',
+  'Writing to Apache Iceberg on S3 using Kafka Connect with Glue catalog',
+  'Claude Code isn’t going to replace data engineers (yet)',
+  'Ten years late to the dbt party (DuckDB edition)',
+  'Alternatives to MinIO for single-node local S3',
+  'AI will fuck you up if you’re not on board',
+  'AI Slop is Killing Online Communities',
+  'Building a data pipeline with DuckDB',
+  'Kafka Listeners - Explained',
+];
+
+async function stubPopularPosts(context: BrowserContext) {
+  await context.route(url => url.pathname === '/top-posts', route => route.fulfill({
+    contentType: 'application/json',
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    body: JSON.stringify({ posts: POPULAR_TITLES.map((title, i) => ({ url: `/popular-${i}/`, title })) }),
+  }));
+}
 
 const mobileViewport = { width: 375, height: 812 };
 
@@ -39,6 +64,7 @@ for (const page of pages) {
   for (const vp of overflowViewports) {
     test(`${vp.name}: no horizontal overflow on ${page.name}`, async ({ browser }) => {
       const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+      await stubPopularPosts(context);
       const p = await context.newPage();
       await p.goto(`${BASE_URL}${page.url}`, { waitUntil: 'networkidle' });
       await waitForPopularPosts(p);
@@ -60,6 +86,7 @@ for (const page of pages) {
 
   test(`mobile: text is readable on ${page.name}`, async ({ browser }) => {
     const context = await browser.newContext({ viewport: mobileViewport });
+    await stubPopularPosts(context);
     const p = await context.newPage();
     await p.goto(`${BASE_URL}${page.url}`, { waitUntil: 'networkidle' });
     await waitForPopularPosts(p);
