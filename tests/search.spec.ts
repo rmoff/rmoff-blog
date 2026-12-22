@@ -107,6 +107,24 @@ test.describe('Pagefind Search', () => {
     await expect(page.locator('.cr-message')).toContainText('results for');
   });
 
+  test('search finds what was typed the moment the box appeared', async ({ page }) => {
+    // Runs as soon as PagefindUI adds the box, before any timer can fire
+    await page.addInitScript(() => {
+      new MutationObserver((_, observer) => {
+        const input = document.querySelector<HTMLInputElement>('.pagefind-ui__search-input');
+        if (!input) return;
+        observer.disconnect();
+        input.value = 'kafka';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto('/search/');
+
+    await expect(page.locator('.cr-result').first()).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('.pagefind-ui__search-input')).toHaveValue('kafka');
+    await expect(page).toHaveURL(/[?&]q=kafka/);
+  });
+
   test('search results have excerpts with highlights', async ({ page }) => {
     await page.goto('/search/');
 
@@ -258,6 +276,22 @@ test.describe('Pagefind Search', () => {
     // Should find results (OBIEE articles mention Oracle)
     const resultRows = resultsContainer.locator('.post-row');
     expect(await resultRows.count()).toBeGreaterThan(0);
+  });
+
+  test('category search finds what was typed before Pagefind loaded', async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/pagefind/pagefind.js', async route => {
+      await held;
+      await route.continue();
+    });
+
+    await page.goto('/categories/kafka-connect/', { waitUntil: 'commit' });
+    await page.locator('#category-search-input').fill('kafka');
+    release();
+
+    await expect(page.locator('#category-search-results .post-row')).toHaveCount(20, { timeout: 10000 });
+    await expect(page.locator('#category-search-clear')).toBeVisible();
   });
 
   test.describe('category search with more than one batch of results', () => {
