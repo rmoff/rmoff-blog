@@ -260,6 +260,22 @@ test.describe('Pagefind Search', () => {
     expect(await resultRows.count()).toBeGreaterThan(0);
   });
 
+  test('category search finds what was typed before Pagefind loaded', async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/pagefind/pagefind.js', async route => {
+      await held;
+      await route.continue();
+    });
+
+    await page.goto('/categories/kafka-connect/', { waitUntil: 'commit' });
+    await page.locator('#category-search-input').fill('kafka');
+    release();
+
+    await expect(page.locator('#category-search-results .post-row')).toHaveCount(20, { timeout: 10000 });
+    await expect(page.locator('#category-search-clear')).toBeVisible();
+  });
+
   test.describe('category search with more than one batch of results', () => {
     const rows = '#category-search-results .post-row';
     const loadMore = '#category-search-results .cr-load-more';
