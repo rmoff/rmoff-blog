@@ -68,19 +68,24 @@ turns are merged into a single action line.
 - Write/Edit file contents not included
 - No Hugo front matter or click-to-expand behaviour
 
-== Cross-posting
+== Analytics
 
-=== devto_post.py
+=== posthog_annotations.py
 
-Cross-posts blog articles to https://dev.to[dev.to] via their API. Handles both
-Markdown and AsciiDoc posts (converts AsciiDoc to Markdown via pandoc).
+Creates a PostHog annotation for each published post dated on or after
+2024-11-13 that doesn't have one yet. Reads the CSV from `hugo list published`
+on stdin. Runs after each deploy in `gh-pages-deployment.yml`.
 
 [source,bash]
 ----
-python3 scripts/devto_post.py content/post/my-article.adoc
+read -s POSTHOG_API_KEY && export POSTHOG_API_KEY   # paste the key; it isn't shown or saved in history
+docker run --rm -v $(pwd):/src rmoff-blog:local list published \
+  | python3 scripts/posthog_annotations.py --dry-run
+unset POSTHOG_API_KEY
 ----
 
-Requires: `requests`, `pyyaml`, pandoc (external), `DEV_TO_API_KEY` env var.
+Requires: `POSTHOG_API_KEY`, a personal API key with the `annotation:read` and
+`annotation:write` scopes. Standard library only.
 
 == Migration (historical)
 

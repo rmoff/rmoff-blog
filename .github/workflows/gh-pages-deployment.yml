@@ -74,6 +74,19 @@ jobs:
         sha=$(git ls-remote https://github.com/rmoff/rmoff.github.io refs/heads/master | cut -f1)
         ./scripts/wait-for-pages-build.sh rmoff/rmoff.github.io "$sha"
 
+    - name: Add PostHog annotations for new posts
+      timeout-minutes: 10  # bounds a stalled PostHog API so it can't hold the deploy slot
+      env:
+        POSTHOG_API_KEY: ${{ secrets.POSTHOG_ANNOTATIONS_KEY }}
+      run: |
+        set -o pipefail
+        if [ -z "$POSTHOG_API_KEY" ]; then
+          echo "::warning::POSTHOG_ANNOTATIONS_KEY secret is not set; skipping PostHog annotations"
+          exit 0
+        fi
+        docker run --rm -v $(pwd):/src rmoff-blog:local list published \
+          | python3 scripts/posthog_annotations.py
+
     - name: Check site size against the GitHub Pages limit
       # Runs after the deploy, so a big site still publishes while it is under 1 GB; the failure is the warning.
       if: ${{ !cancelled() && steps.size.outputs.mb != '' }}

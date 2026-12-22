@@ -97,28 +97,19 @@ rm -rf /tmp/hugo_public
 
 Link checking also runs automatically on PRs.
 
-### dev.to Cross-Posting
+### PostHog Annotations
 
-New blog posts pushed to `main` are automatically cross-posted to [dev.to](https://dev.to/rmoff) via the `devto-crosspost` GitHub Actions workflow.
+Each deploy to `main` adds a PostHog annotation for any published post (dated on or after 2024-11-13, when tracking started) that doesn't have one yet. The step uses the `POSTHOG_ANNOTATIONS_KEY` repository secret, a personal API key with the `annotation:read` and `annotation:write` scopes, and skips with a warning if the secret isn't set.
 
-**Update an existing article:**
+To run it locally:
 ```bash
-DEVTO_API_KEY=<key> python scripts/devto_post.py --update-draft <ARTICLE_ID> content/post/my-post.adoc
+read -s POSTHOG_API_KEY && export POSTHOG_API_KEY   # paste the key; it isn't shown or saved in history
+docker run --rm -v $(pwd):/src rmoff-blog:local list published \
+  | python3 scripts/posthog_annotations.py --dry-run
+unset POSTHOG_API_KEY
 ```
 
-**Manual cross-posting:**
-```bash
-# Publish directly
-DEVTO_API_KEY=<key> python scripts/devto_post.py content/post/my-post.adoc
-
-# Create as draft
-DEVTO_API_KEY=<key> python scripts/devto_post.py --draft content/post/my-post.adoc
-
-# Dry run
-python scripts/devto_post.py --dry-run content/post/my-post.adoc
-```
-
-**Known limitation:** SVG images are broken on dev.to — their CDN proxy cannot render SVGs.
+Drop `--dry-run` to create the annotations.
 
 ## CI/CD Pipeline
 
@@ -131,6 +122,7 @@ All workflows build the Docker image from the Dockerfile — no pre-built images
 1. Builds Docker image from Dockerfile
 2. Builds site with Docker
 3. Deploys to `rmoff/rmoff.github.io` (GitHub Pages)
+4. Adds PostHog annotations for new posts
 
 **URL:** https://rmoff.net
 
@@ -180,7 +172,7 @@ rmoff-blog/
 ├── lib/                      # Custom Rouge lexer (sql+jinja) and theme (monokai-contrast)
 ├── themes/story/             # Hugo theme (customized, unmaintained)
 ├── static/                   # Static assets (CSS, images, JS)
-├── scripts/                  # Utility scripts (cross-posting, etc.)
+├── scripts/                  # Utility scripts (analytics, migration, etc.)
 ├── tests/                    # Playwright tests
 ├── config.yaml               # Hugo configuration
 ├── Dockerfile                # Docker image definition (Hugo version lives here)
