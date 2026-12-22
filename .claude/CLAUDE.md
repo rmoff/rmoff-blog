@@ -32,7 +32,7 @@ Hugo fingerprints CSS via `resources.Get | fingerprint` in `layouts/_default/bas
 
 When asked to proofread or review a blog post:
 - Use `/proofread-blog` for regular articles
-- Use `/proofread-links` for "Interesting Links" posts (files matching `il-*.adoc` or posts mentioning "Interesting Links")
+- Use `/proofread-links` for "Interesting Links" posts (files matching `il-*.adoc` or posts mentioning "Interesting Links"). It's a user-level skill in `~/.claude/skills/`, not in this repo.
   - Switch to Haiku first for cost efficiency: `/model haiku`
 
 ## CI/CD Changes
