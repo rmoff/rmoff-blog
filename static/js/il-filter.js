@@ -213,7 +213,10 @@
 
   // ── Track outbound link clicks ────────────────────────────────────
   linkSections.forEach(function (section) {
-    section.addEventListener('click', function (e) {
+    function trackLinkClick(e) {
+      // 'click' covers the primary button; 'auxclick' also fires for the
+      // right button, so only the middle button counts there.
+      if (e.type === 'auxclick' && e.button !== 1) return;
       var link = e.target.closest('a');
       if (!link || !link.href) return;
       // Only track external links
@@ -223,10 +226,13 @@
         posthog.capture('il_link_clicked', {
           link_url: link.href,
           link_text: link.textContent.trim().substring(0, 100),
-          section: sectionTitle ? sectionTitle.textContent.trim() : 'unknown'
+          section: sectionTitle ? sectionTitle.textContent.trim() : 'unknown',
+          click_type: e.type === 'auxclick' ? 'middle' : 'primary'
         });
       }
-    });
+    }
+    section.addEventListener('click', trackLinkClick);
+    section.addEventListener('auxclick', trackLinkClick);
   });
 
   // Apply filter on load and sync URL to match initial state
