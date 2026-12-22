@@ -1,4 +1,8 @@
-FROM hugomods/hugo:0.157.0
+FROM ghcr.io/gohugoio/hugo:v0.172.4
+
+# The official image runs as the unprivileged "hugo" user. Root is needed for apk,
+# and to write public/ and resources/ into a bind-mounted checkout owned by another uid.
+USER root
 
 # Install Ruby and AsciiDoctor
 RUN apk add --no-cache \

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { needsPagefind } from './needs';
 
 // Needs a full build with a Pagefind index (see search.spec.ts).
 
@@ -51,6 +52,8 @@ async function searchSettled(page: Page, term: string) {
     await new Promise(resolve => setTimeout(resolve));
   })()`);
 }
+
+test.beforeEach(needsPagefind);
 
 test.describe('Search Clear', () => {
   test.describe('Clear button', () => {

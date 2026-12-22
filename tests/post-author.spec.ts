@@ -295,10 +295,11 @@ test.describe('Post metadata', () => {
       expect(data['@context']).toBe('https://schema.org');
       expect(data['@type']).toBe('BlogPosting');
       expect(data.headline).toBe(await page.locator('h1').first().textContent());
+      // Full URLs follow baseURL: https://rmoff.net/ when built for the live site, localhost under hugo server
       expect(data.author).toEqual({
         '@type': 'Person',
         name: 'Robin Moffatt',
-        url: 'https://rmoff.net/about-me/',
+        url: new URL('/about-me/', canonical!).href,
       });
       expect(data.datePublished).toBe(published);
       expect(data.url).toBe(canonical);
@@ -308,8 +309,10 @@ test.describe('Post metadata', () => {
   test('JSON-LD image is the post image, as a full URL that loads', async ({ page, request }) => {
     await page.goto(HERO_PHOTO_POST, { waitUntil: 'domcontentloaded' });
     const data = await parsedBlogPosting(page);
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(data.image).toBe(await page.locator('head meta[property="og:image"]').getAttribute('content'));
-    expect(data.image).toMatch(/^https:\/\/rmoff\.net\/.+\.\w+$/);
+    expect(data.image).toMatch(/^https?:\/\/[^/]+\/.+\.\w+$/);
+    expect(new URL(data.image).origin).toBe(new URL(canonical!).origin);
     expect((await request.get(new URL(data.image).pathname)).status()).toBe(200);
   });
 

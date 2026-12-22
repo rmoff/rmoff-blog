@@ -7,6 +7,7 @@ image = "/images/2017/09/oraclehq2.jpg"
 slug = "where-will-i-be-at-openworld-oak-table-world"
 tag = ["oracle", "openworld", "oaktable world"]
 title = "Where will I be at OpenWorld / Oak Table World?"
+url = "/2017/09/29/where-will-i-be-at-openworld-/-oak-table-world/"
 
 +++
 

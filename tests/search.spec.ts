@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { needsPagefind } from './needs';
 
 // Needs a full build with a Pagefind index (the dev server has none), e.g.
 //   hugo --destination <dir> && npx pagefind@1.5.2 --site <dir>
@@ -41,6 +42,8 @@ async function measureMarks(page: Page, markSelector: string, boxSelector: strin
   expect(longest.lines).toBeGreaterThan(1);
   for (const mark of marks) expect(mark.right).toBeLessThanOrEqual(mark.boxRight);
 }
+
+test.beforeEach(needsPagefind);
 
 test.describe('Pagefind Search', () => {
   test('search page loads with Pagefind UI', async ({ page }) => {

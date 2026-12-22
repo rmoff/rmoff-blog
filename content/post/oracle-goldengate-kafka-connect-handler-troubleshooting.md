@@ -7,6 +7,7 @@ image = "/images/2017/09/1__screen__ssh_.png"
 slug = "oracle-goldengate-kafka-connect-handler-troubleshooting"
 tag = ["goldengate", "kafka connect", "avro", "schema registry", "oracle"]
 title = "Oracle GoldenGate / Kafka Connect Handler troubleshooting"
+url = "/2017/09/12/oracle-goldengate-/-kafka-connect-handler-troubleshooting/"
 
 +++
 

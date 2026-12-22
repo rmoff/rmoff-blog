@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { needsPagefind } from './needs';
 
 // ⌘K search palette (static/js/search-palette.js).
 // Needs a full build with a Pagefind index (the dev server has none) — see
@@ -19,6 +20,8 @@ async function search(page: Page, q: string) {
   // wait for the results groups, not the empty state's recent posts
   await expect(page.locator('[aria-labelledby="sp-g-posts"] .sp-post').first()).toBeVisible({ timeout: 10000 });
 }
+
+test.beforeEach(needsPagefind);
 
 test.describe('Search palette', () => {
   test('ordinary page load fetches only the small palette script', async ({ page }) => {

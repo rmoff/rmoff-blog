@@ -6,6 +6,7 @@ draft = false
 slug = "mount-vmdk-ovf-ova-on-amazon-web-services-aws-ec2"
 tag = ["vmdk", "vgscan", "lvm", "mount", "raw", "img", "aws", "losetup"]
 title = "Mount VMDK/OVF/OVA on Amazon Web Services (AWS) EC2"
+url = "/2017/03/11/mount-vmdk/ovf/ova-on-amazon-web-services-aws-ec2/"
 
 +++
 

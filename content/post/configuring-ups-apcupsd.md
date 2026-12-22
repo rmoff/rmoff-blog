@@ -7,6 +7,7 @@ image = "/images/2016/07/1__rmoff_proxmox01___var_log__ssh_-3.png"
 slug = "configuring-ups-apcupsd"
 tag = ["apcupsd", "ups"]
 title = "Configuring UPS/apcupsd"
+url = "/2016/07/18/configuring-ups/apcupsd/"
 
 +++
 
