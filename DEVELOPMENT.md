@@ -158,11 +158,10 @@ All workflows build the Docker image from the Dockerfile — no pre-built images
 
 ### Update Hugo Version
 
-1. Edit `Dockerfile` — change the `FROM hugomods/hugo:X.Y.Z` line
-2. Test locally: `./serve.sh` and run Playwright tests
-3. Commit and push — CI will build the new image automatically
-
-That's it. No other files to update.
+1. Edit `Dockerfile` — change the `FROM ghcr.io/gohugoio/hugo:vX.Y.Z` line
+2. Build the site and read the log: Hugo removes deprecated features a few releases after it starts warning about them, so fix any `deprecated` warnings before they turn into errors
+3. Test locally: `./serve.sh` and run Playwright tests
+4. Commit and push — CI will build the new image automatically
 
 ### Add New Dependencies to Docker Image
 
@@ -203,6 +202,7 @@ rmoff-blog/
 
 ## Upgrade History
 
+- **2026-12**: Upgraded Hugo 0.157.0 -> 0.172.4; base image moved from `hugomods/hugo` (no longer updated) to the official `ghcr.io/gohugoio/hugo`. Pinned `url:` on 21 posts with a `/` in the title (Hugo 0.166 stopped splitting those into nested paths)
 - **2026-03**: Upgraded Hugo 0.152.2 -> 0.157.0; added custom `sql+jinja` Rouge lexer
 - **2026-03**: Simplified build: all environments build from Dockerfile (no GHCR)
 - **2024-12**: Upgraded Hugo 0.105.0 -> 0.152.2; migrated to Docker-only builds

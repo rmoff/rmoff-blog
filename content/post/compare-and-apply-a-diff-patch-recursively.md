@@ -7,6 +7,7 @@ image = "/images/2018/06/IMG_8940.jpg"
 slug = "compare-and-apply-a-diff-patch-recursively"
 tag = ["diff", "patch"]
 title = "Compare and apply a diff / patch recursively"
+url = "/2018/06/07/compare-and-apply-a-diff-/-patch-recursively/"
 
 +++
 

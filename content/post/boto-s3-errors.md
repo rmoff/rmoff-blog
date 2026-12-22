@@ -6,6 +6,7 @@ draft = false
 slug = "boto-s3-errors"
 tag = ["boto", "s3", "aws", "python"]
 title = "boto / S3 errors"
+url = "/2016/10/14/boto-/-s3-errors/"
 
 +++
 

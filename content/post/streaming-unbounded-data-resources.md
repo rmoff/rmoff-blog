@@ -5,6 +5,7 @@ draft = false
 image = "/images/2017/01/zalaseewslc-jackson-jost.jpg"
 slug = "streaming-unbounded-data-resources"
 title = "Streaming / Unbounded Data - Resources"
+url = "/2017/01/16/streaming-/-unbounded-data-resources/"
 
 +++
 
