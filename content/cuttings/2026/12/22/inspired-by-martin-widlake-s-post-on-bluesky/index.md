@@ -1,5 +1,5 @@
 ---
-title: "Inspired by Martin Widlake's post on BlueSky…"
+title: "Slop-O-Matic 3000"
 date: 2026-12-22T12:03:31Z
 media:
 - src: image-1.jpg
