@@ -71,7 +71,7 @@ docker run --rm -v $(pwd):/src rmoff-blog:local --buildDrafts --buildFuture
 
 ### Building Presentations
 
-Reveal.js presentations are stored in `content/talk/` as `slides.adoc` files.
+Reveal.js presentations are stored in `content/talk/` as `slides.adoc` files. After editing one, build it into `static/talk/` and commit the generated `slides.html`:
 
 ```bash
 ./build-slides.sh
@@ -82,7 +82,7 @@ This requires local installation of:
 gem install asciidoctor asciidoctor-revealjs
 ```
 
-Presentations are automatically built before Hugo in CI/CD workflows.
+CI doesn't build presentations; it publishes the committed `slides.html`.
 
 ### Link Checking
 
@@ -129,9 +129,8 @@ All workflows build the Docker image from the Dockerfile — no pre-built images
 **Workflow:** `.github/workflows/gh-pages-deployment.yml`
 
 1. Builds Docker image from Dockerfile
-2. Builds reveal.js presentations (local AsciiDoctor)
-3. Builds site with Docker
-4. Deploys to `rmoff/rmoff.github.io` (GitHub Pages)
+2. Builds site with Docker
+3. Deploys to `rmoff/rmoff.github.io` (GitHub Pages)
 
 **URL:** https://rmoff.net
 
@@ -140,9 +139,8 @@ All workflows build the Docker image from the Dockerfile — no pre-built images
 **Workflow:** `.github/workflows/preview-blog-cloudflare.yaml`
 
 1. Builds Docker image from Dockerfile
-2. Builds reveal.js presentations
-3. Builds site with Docker
-4. Deploys to CloudFlare Pages
+2. Builds site with Docker
+3. Deploys to CloudFlare Pages
 
 **URL:** https://preview.rmoff.net/
 
